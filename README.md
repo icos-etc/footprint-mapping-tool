@@ -1,5 +1,20 @@
-# FFP-utils
-Functions to manipulate data from the ICOS Carbon Portal, perform a Flux Footprint Prediction (FFP) using the method developed by Kljun et al. (2015), and save the outputs in several formats and temporal resolutions.
+# footprint-mapping-tool 
+
+The flux footprint-mapping-tool is a set of R functions that calculates the flux footprint of an eddy covariance (EC) station and saves it as a georeferenced raster, identifying the source area that generates the fluxes measured by the EC tower. The tool is used within the ICOS Ecosystem Thematic Centre (ETC) processing pipeline to produce the ICOS Level-3 flux footprint product for ICOS Class 1 and Class 2 stations. The product is distributed through the ICOS Carbon Portal.
+By default, the tool stores the footprints in a daily NetCDF file per station. Each file contains a spatial array (x, y, time) with one 2D footprint map for every half hour of the day. For each half hour, the file also stores the polygon area that contributes to the 70% of the flux, a quality flag, and a set of metadata. Each raster is defined on a square grid in the local WGS84/UTM coordinate system, centred on the tower. Cells with a negligible contribution to the flux (beyond a cumulative contribution of 90%) are set to zero. To minimise the file size, footprint values are stored as compressed integers. The NetCDF files follow the Climate and Forecast (CF) and Atmospheric Model Data (AtMoDat) conventions for data structure and metadata, respectively.
+The footprints are calculated using the Flux Footprint Prediction (FFP) model by Kljun et al. (2015), relying on the official R function provided by the authors. Each cell value represents the contribution per unit area (m²) to the flux measured by the EC tower. FFP inputs cover station and ecosystem characteristics, wind, turbulence, and atmospheric stability. 
+
+## Workflow
+
+Starting from ICOS Level 2 Archive data, or from an input table with the input variables, the full pipeline consists of two R functions that:
+* gather the input variables required by the footprint model, together with the tower coordinates, UTC offset and PID of the input product, if present (CPtoFFPinput);
+* calculate a two-dimensional footprint for every half hour, or a daily average or a climatology over a period, and georeference them in the local WGS84/UTM coordinate reference system (doFFP);
+* saves the georeferenced raster in an array-oriented scheme, producing daily files in a netCDF format (default), GeoTIFF or CSV format, with optional plots and log files (doFFP).
+
+## Requirements
+
+* R. The required R packages are loaded (and installed if missing) through the pacman package; EBImage is installed from Bioconductor.
+* The FFP R function (calc_footprint_FFP_climatology.R), available at https://footprint.kljun.net/download_2.php. By default, it is expected in the 'local_functions' subfolder of the R working directory, but a different path can be specified by the user.
 
 ## CPtoFFPinput
 
