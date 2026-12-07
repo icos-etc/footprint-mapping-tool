@@ -71,7 +71,7 @@ The input passed to `FFP.input.df` (either as a CSV file path or an R data frame
 
 The columns from `d` to `PBL` must appear in the exact contiguous order shown below. Although the FFP model only uses `zm` and `z0` for height and roughness, `hm` and `hc` must also be present. A half-hour is computed only when all the columns from `d` to `PBL` are available after gap-filling (`umean` included); with the daily average or full climatology options, rows with missing values in any column are discarded.
 
-| Column      | Description                                                          | Units              |
+| Column      | Description                                                          | Units / Format     | 
 | ----------- | -------------------------------------------------------------------- | ------------------ |
 | `TIMESTAMP` | Start timestamp of the averaging period (`TIMESTAMP_START`)          | `YYYY-MM-DD HH:MM` |
 | `hm`        | Measurement height above ground                                      | m                  |
