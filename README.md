@@ -86,7 +86,7 @@ The columns from `d` to `PBL` must appear in the exact contiguous order shown be
 | `wind_dir`  | Wind direction                                                       | degrees from north (0–360) |
 | `PBL`       | Planetary boundary layer height                                      | m                  |
 
-**Site metadata and optional columns:**
+In addition, the input table can include the following columns:
 
 * **Mandatory site metadata (`site_id`, `lat`, `lon`, `UTC_offset`):** required either as columns in the input table (with a single unique value per site) or passed explicitly via the `site.ID`, `EC.tower.coords`, and `UTC.offset` arguments.
 * **Product identifier (`PID`):** optional column or argument storing the persistent identifier of the input dataset (e.g. for ICOS Level-2 Archive products).
