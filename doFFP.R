@@ -171,6 +171,13 @@ doFFP=function(FFP.input.df=NULL,         # input dataframe
       FFP.input.df$PID <- NULL
     }
 
+    # Text of the 'source' attribute (netCDF and GeoTIFF) # "ICOS" only for ICOS Carbon Portal PIDs (handle prefix 11676)
+    source.txt <- if(length(PID) == 1 && grepl("11676/|icos-cp\\.eu", PID)) {
+      paste0("PID code of input ICOS eddy covariance data: ", PID)
+    } else {
+      paste0("PID code of input eddy covariance data: ", PID)
+    }
+
     # UTC offset # Taken from the table only if not given as argument
     if(is.null(UTC.offset) & "UTC_offset" %in% colnames(FFP.input.df)) {
 
@@ -994,11 +1001,11 @@ doFFP=function(FFP.input.df=NULL,         # input dataframe
               ok.mtx <- setdiff(seq_along(FFP.ls), FFP.err.indx_1)
 
               if(all(do.full.climatology == F, do.daily.average == F)) {
-                mtx.names <- paste0(site.ID, '_FFP2Dmtx_', format(FFP.input.df.cur$TIMESTAMP[ok.mtx], '%Y%m%d%H%M'), '.csv')
+                mtx.names <- paste0('ICOSETC_', site.ID, '_FFP2D_', format(FFP.input.df.cur$TIMESTAMP[ok.mtx], '%Y%m%d%H%M'), '.csv')
               } else if(do.full.climatology == T) {
-                mtx.names <- paste0(site.ID, '_FFP2Dmtx_full_climatology_', first_day, '_', last_day, '.csv')
+                mtx.names <- paste0('ICOSETC_', site.ID, '_FFP2D_full_climatology_', first_day, '_', last_day, '.csv')
               } else if(do.daily.average == T) {
-                mtx.names <- paste0(site.ID, '_FFP2Dmtx_daily_average_', current_day_str, '.csv')
+                mtx.names <- paste0('ICOSETC_', site.ID, '_FFP2D_daily_average_', i.day, '.csv')
               }
 
               if(length(ok.mtx) > 0) {
@@ -1170,9 +1177,9 @@ doFFP=function(FFP.input.df=NULL,         # input dataframe
             PRODUCT_VERSION="1.0",
             #PROJECT="Integrated Carbon Observation System",
             REFERENCES=paste0("FFP model: Kljun et al. (2015), doi:10.5194/gmd-8-3695-2015" ,"; ",
-                              "Source code for generating the NetCDF file: https://github.com/icos-etc/FFP-utils"),
+                              "Source code: https://github.com/icos-etc/footprint-mapping-tool"),
             #HISTORY=paste0("ICOS Ecosystem Thematic Centre", date(), sep=", "),
-            SOURCE=paste0("PID code of input ICOS eddy covariance data: ", PID),
+            SOURCE=source.txt,
             SUBJECTS="Flux footprints, Eddy covariance",
             SUMMARY=paste0("The file contains the footprint estimation and the quality layer of the station ",
                            site.ID, " ", summary.res, "."),
@@ -1186,7 +1193,7 @@ doFFP=function(FFP.input.df=NULL,         # input dataframe
           # GTiff filename and time
           if(all(do.full.climatology == F, do.daily.average==F))  {
 
-            ffp.gtiffname <- paste0(ffp.GTiff.fpath, site.ID, "_FFP2D_", i.day, ".tiff")
+            ffp.gtiffname <- paste0(ffp.GTiff.fpath, "ICOSETC_", site.ID, "_FFP2D_", i.day, ".tiff")
 
             # Specify the time with the correct time zone
             time_strings <- format(unique(FFP.input.df.cur$TIMESTAMP), format="%Y-%m-%d %H:%M:%S GMT")
@@ -1200,13 +1207,13 @@ doFFP=function(FFP.input.df=NULL,         # input dataframe
 
           } else if(do.full.climatology == T) {
 
-            ffp.gtiffname <- paste0(ffp.GTiff.fpath, site.ID, "_FFP2D_full_climatology_",
+            ffp.gtiffname <- paste0(ffp.GTiff.fpath, "ICOSETC_", site.ID, "_FFP2D_full_climatology_",
                                     first_day, '_', last_day, ".tiff")
             terra::time(r) <- first_day
 
           } else if(do.daily.average == T) {
 
-            ffp.gtiffname <- paste0(ffp.GTiff.fpath, site.ID, "_FFP2D_daily_average_", i.day, ".tiff")
+            ffp.gtiffname <- paste0(ffp.GTiff.fpath, "ICOSETC_", site.ID, "_FFP2D_daily_average_", i.day, ".tiff")
             terra::time(r) <- as.Date(current_day_str)
 
           }
@@ -2207,11 +2214,10 @@ doFFP=function(FFP.input.df=NULL,         # input dataframe
           # references
           ncatt_put(ffp.ncout, 0, "references",
                     paste0("FFP model: Kljun et al. (2015), doi:10.5194/gmd-8-3695-2015" ,"; ",
-                           "Source code for generating the NetCDF file: https://github.com/icos-etc/FFP-utils"))
+                           "Source code: https://github.com/icos-etc/footprint-mapping-tool"))
 
           # source
-          ncatt_put(ffp.ncout, 0, "source",
-                    paste0("PID code of input ICOS eddy covariance data: ", PID))
+          ncatt_put(ffp.ncout, 0, "source", source.txt)
 
           # Additional metadata ##
           ncatt_put(ffp.ncout, 0, "Subjects",
